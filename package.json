@@ -1,0 +1,26 @@
+{
+  "name": "ai-cut",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "用 AI 助手剪口播，选出说顺的那一遍，在本机导出带字幕的 MP4 和 SRT。",
+  "scripts": {
+    "start": "node server.mjs",
+    "cli": "node cli.mjs",
+    "mcp": "node mcp-server.mjs",
+    "test": "node --test",
+    "setup": "npm install --ignore-scripts --no-audit --no-fund && node scripts/install-model.mjs && node cli.mjs check --provider local && node scripts/install-skill.mjs",
+    "setup:doubao": "node scripts/install-doubao.mjs && node cli.mjs check --provider doubao && node scripts/install-skill.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackAIStudio/ai-cut.git"
+  },
+  "license": "MIT"
+}

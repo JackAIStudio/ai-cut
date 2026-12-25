@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Cut</title>
+  <link rel="stylesheet" href="/app.css" />
+  <link rel="stylesheet" href="/workbench.css" />
+  <link rel="stylesheet" href="/exports.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">J</div>
+        <div class="brand-text">
+          <div class="brand-title">AI Cut</div>
+          <div class="brand-sub">吴杰克 Jack</div>
+        </div>
+      </div>
+
+      <button class="btn-new-task" id="btnImport">+ 新建剪辑任务</button>
+      <input type="file" id="fileInput" accept="video/*,.mkv,.mov" hidden />
+
+      <div class="sidebar-section-head">
+        <input type="search" id="taskFilter" placeholder="搜索任务" aria-label="搜索任务" />
+        <span class="count-muted" id="taskCount">0</span>
+      </div>
+
+      <div class="drop-hint" id="dropzone">拖拽视频到这里导入（MP4 / MOV）</div>
+
+      <div class="task-list" id="taskList"></div>
+
+      <div class="sidebar-footer">
+        <button class="asr-preference" id="asrSettings" title="选择默认识别方式">
+          <span id="asrMethod">转写方式</span><span id="asrOptions">转写设置</span>
+        </button>
+        <div class="engine-status">
+          <span class="status-dot"></span>
+          <span>本地工作台</span>
+          <span class="ver-tag">v0.8.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+
+      <header class="topbar">
+        <button class="icon-btn" id="sidebarToggle" title="显示或隐藏侧栏 (⌘/Ctrl+B)" aria-label="切换任务栏">☰</button>
+        <div class="topbar-left" id="activeTaskHeader">
+          <span class="task-header-title">未选择任务</span>
+        </div>
+
+        <div class="topbar-right">
+          <label class="top-control" title="按画幅自动建议，横屏默认 16 字，竖屏默认 10 字">
+            <span>字幕上限</span>
+            <input type="number" id="inputMaxChars" min="6" max="26" value="10" class="top-num-input" />
+            <span>字</span>
+          </label>
+
+          <button class="top-chip" id="btnToggleFillers" title="切换是否隐藏孤立思考语气词">
+            语气词 <strong id="fillerStateLabel">隐藏</strong>
+          </button>
+
+          <div class="top-segmented" id="rightModeSwitch">
+            <button data-mode="cut" class="active">读稿剪辑</button>
+            <button data-mode="subtitles">字幕预览</button>
+          </div>
+
+          <button class="icon-btn" id="help" title="快捷键 (?)" aria-label="快捷键">?</button>
+          <button class="top-chip top-chip-preview" id="btnTogglePlayer" aria-pressed="false" disabled>
+            ▶ 预览画面
+          </button>
+          <button class="btn-solid-sm" id="btnCopyPrompt" disabled>让 AI 帮我剪辑</button>
+        </div>
+      </header>
+
+      <div class="progress-banner hidden" id="progressBanner">
+        <div class="spinner"></div>
+        <span id="progressText">正在处理…</span>
+      </div>
+
+      <div class="notice hidden" id="conflict"><span id="conflictMessage"></span>
+        <button id="rescue" class="link-btn">复制本地全文</button>
+        <button id="refresh" class="btn-outline-sm">重新读取</button></div>
+      <div class="notice hidden" id="resultBanner"><span id="resultText"></span>
+        <button id="openResult" class="link-btn"></button><button class="link-btn" id="hideResult">关闭</button></div>
+      <div class="workbench" id="workbench">
+
+        <section class="col col-transcript">
+          <div class="col-header">
+            <div class="col-header-left">
+              <h2>逐字稿</h2>
+              <div class="pill-switch" id="viewSwitch">
+                <button data-view="raw">原文</button>
+                <button data-view="corrected" class="active">校正后</button>
+              </div>
+              <label class="toggle-used" title="在逐字稿上用蓝色下划线标出已被右侧剪辑稿选中的内容">
+                <input type="checkbox" id="chkMarkUsed" checked />
+                <span class="toggle-track"></span>
+                <span>标出已用</span>
+              </label>
+            </div>
+            <div class="col-header-right">
+              <button class="icon-btn" id="btnFontScale" title="切换读稿字号">Aa</button>
+              <button class="icon-btn" id="findLeft" title="搜索逐字稿" aria-label="搜索逐字稿">搜索</button>
+              <button class="btn-outline-sm" id="btnText">导出文字</button>
+              <button class="btn-solid-sm" id="btnTranscribe" disabled>口播转文字</button>
+            </div>
+          </div>
+
+          <div id="findBarLeft" class="find-bar hidden"></div>
+          <div class="selection-bar hidden" id="insertBar"><span id="insertHint"></span><button class="link-btn" id="cancelInsert">取消</button></div>
+          <div class="selection-bar hidden" id="selectionBar">
+            <span id="selectionPreview">已划选</span>
+            <div class="selection-bar-actions">
+              <button class="btn-primary-xs" id="btnAddSelectedRange">+ 加入剪辑稿</button>
+              <button class="btn-ghost-xs" id="btnPlaySelectedRange">试听</button>
+              <button class="btn-ghost-xs" id="copyRange">复制</button>
+              <button class="btn-ghost-xs" id="btnClearSelection">取消</button>
+            </div>
+          </div>
+
+          <div class="col-body transcript-body" id="transcriptBody">
+            <div class="empty-state">请先在左侧导入视频或选择任务</div>
+          </div>
+
+          <div class="col-footer">
+            <span class="footer-hint">单击试听 · 双击改字 · Shift 两次点选起止</span>
+            <span class="footer-meta" id="transcriptFooterMeta"></span>
+          </div>
+        </section>
+
+        <div id="divider" role="separator" aria-label="调整两栏宽度" title="拖动调整栏宽，双击恢复"></div>
+        <section class="col col-revision">
+
+          <div class="right-mode-pane active" id="paneCutMode">
+            <div class="col-header">
+              <div class="col-header-left">
+                <h2 id="revisionHeaderTitle">剪辑稿片段</h2>
+                <span class="header-tip-dot" id="revisionHeaderTip" title="单击卡片任意字精准跳转播放，双击单字校正错别字，拖选文字可直接剪掉口误；拖顶栏可调整顺序">?</span>
+              </div>
+              <div class="col-header-right">
+                <button class="icon-btn" id="findRight" title="搜索剪辑稿">搜索</button>
+                <button class="btn-outline-sm" id="loadText">导入稿件</button><input type="file" id="pickText" accept=".txt,.srt,.md,text/plain" hidden />
+                <button class="btn-outline-sm" id="btnImportAllSentences" disabled>全句导入</button>
+                <button class="btn-outline-sm" id="btnToggleManuscriptMode" disabled>全文编辑</button>
+              </div>
+            </div>
+
+            <div id="findBarRight" class="find-bar hidden"></div>
+            <div class="manuscript-wrap hidden" id="manuscriptWrap">
+              <div id="cutSelection" class="hidden">
+                <span id="cutSelectionInfo"></span>
+                <button class="link-btn" id="playPhrase">试听选区</button>
+                <button class="btn-outline-sm" id="removePhrase">剪掉选中</button>
+              </div>
+              <div id="paper">
+                <div id="paperMirror" class="manuscript-textarea" aria-hidden="true"></div>
+                <textarea id="fullTextArea" spellcheck="false" aria-label="完整剪辑稿"
+                class="manuscript-textarea"
+                placeholder="直接把剪辑稿粘贴到这里（每行一段），或从左栏点 + / 划词加入。&#10;粘贴后自动实时匹配原片字词时间戳，左侧逐字稿同步划出蓝色下划线。"
+                ></textarea>
+              </div>
+              <div class="manuscript-status-bar">
+                <span id="manuscriptStatus" class="status-usable">尚未输入剪辑稿</span>
+                <button class="link-btn" id="btnClearCut" disabled>清空剪辑稿</button>
+              </div>
+            </div>
+
+            <div class="cut-cards-wrap" id="cutCardsWrap">
+              <div id="cardTools">
+                <select id="cardFilter" aria-label="筛选片段">
+                  <option value="all">全部片段</option><option value="unmatched">未匹配</option>
+                  <option value="multi">多处匹配</option><option value="ok">已匹配</option>
+                </select>
+                <button class="link-btn" id="selectVisible">全选当前</button>
+                <button class="link-btn" id="removeSelected" disabled>删除所选</button>
+                <button class="link-btn" id="clearSelected" disabled>取消选择</button>
+                <button class="link-btn card-clear-all" id="btnCardClearCut" disabled>清空剪辑稿</button>
+              </div>
+              <div class="selection-bar card-selection-bar hidden" id="cardSelectionBar">
+                <span id="cardSelectionInfo"></span>
+                <div class="selection-bar-actions">
+                  <button class="btn-ghost-xs" id="btnCardPlayPhrase">试听选区</button>
+                  <button class="btn-ghost-xs danger-chip" id="btnCardRemovePhrase">剪掉选中</button>
+                  <button class="btn-ghost-xs" id="btnCardClearSelection">取消</button>
+                </div>
+              </div>
+              <div class="cut-list" id="cutList"></div>
+            </div>
+          </div>
+
+          <div class="right-mode-pane" id="paneSubMode">
+            <div class="col-header">
+              <div class="col-header-left">
+                <h2>字幕预览</h2>
+                <select id="subtitleView" aria-label="字幕视图">
+                  <option value="cut">成片字幕</option><option value="defaults">默认断行对照</option><option value="source">原片字幕</option>
+                </select>
+                <span class="count-muted" id="subCountTag">0 条</span>
+              </div>
+              <div class="col-header-right">
+                <button class="icon-btn" id="findSub">搜索</button>
+                <label class="inline-check-sm">
+                  <input type="checkbox" id="chkBurnSub" checked /> 烧录字幕
+                </label>
+              </div>
+            </div>
+            <div id="findBarSub" class="find-bar hidden"></div>
+            <div class="col-body subtitle-list" id="subtitleList"></div>
+          </div>
+
+          <div class="col-footer revision-footer">
+            <div class="footer-summary-wrap">
+              <div class="review-row"><div class="footer-summary-main" id="cutFooterSummary">剪辑稿共 0 段</div>
+                <button class="link-btn" type="button" id="btnReview" disabled>检查剪点</button></div>
+              <div class="footer-summary-sub" id="cutFooterDetail">可直接粘贴剪辑稿，或点击「一键导出 MP4」输出成片</div>
+            </div>
+
+            <button id="btnExportDir" type="button" aria-label="选择导出目录" aria-haspopup="dialog" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/>
+              </svg>
+              导出到 <strong id="exportDirName">默认目录</strong><span aria-hidden="true">▾</span>
+            </button>
+            <div class="history-buttons">
+              <button id="undo" class="icon-btn" title="撤销" aria-label="撤销" disabled>↶</button>
+              <button id="redo" class="icon-btn" title="重做" aria-label="重做" disabled>↷</button>
+            </div>
+            <div class="footer-actions">
+              <button class="footer-pill-btn" id="btnAudioPopover">
+                音频 <strong id="lblAudioMode">原声</strong> ▾
+              </button>
+              <button class="footer-pill-btn" id="btnPausePopover">
+                长停顿 <strong id="lblPauseMode">关闭</strong> ▾
+              </button>
+              <button class="footer-pill-btn" id="btnVisualPopover">
+                画面 <strong id="lblVisualMode">柔黑底</strong> ▾
+              </button>
+              <div class="export-group" id="exportGroup">
+                <button class="btn-export-primary" id="btnExport" disabled>一键导出 MP4</button>
+                <button id="exportRecords" type="button" aria-controls="exportPanel" aria-expanded="false" title="导出进度与历史" aria-label="导出记录" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 4v6h6M3 10a9 9 0 1 1 1.1 7M12 7v5l3.5 2"/>
+                  </svg>
+                  <span id="exportCount">记录</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="floating-player hidden" id="floatingPlayer">
+    <div class="fp-header" id="fpDragHandle">
+      <div class="fp-title">实时审片预览</div>
+      <div class="pill-switch pill-switch-dark" id="playModeSwitch">
+        <button data-mode="cut" class="active">按剪辑稿连播</button>
+        <button data-mode="source">播原片</button>
+      </div>
+      <button class="fp-close" id="btnClosePlayer" title="收起预览">×</button>
+    </div>
+    <button class="fp-resize" id="fpResize" title="拖动改变预览窗口大小" aria-label="调整预览大小"></button>
+    <div class="fp-stage" id="stage">
+      <video id="videoPlayer" playsinline preload="metadata"></video>
+      <div class="subtitle-overlay style-clean_outline hidden" id="subtitleOverlay"></div>
+    </div>
+    <div class="fp-track">
+      <div id="tickMarks"></div>
+      <input type="range" min="0" max="1" step="1" value="0" id="seek" aria-label="播放进度" />
+    </div>
+    <div class="fp-controls">
+      <button class="btn-play-xs" id="btnPlayToggle">播放</button>
+      <button class="transport" id="prevCut" title="上个剪点" aria-label="上个剪点">|◀</button>
+      <button class="transport" id="nextCut" title="下个剪点" aria-label="下个剪点">▶|</button>
+      <span class="fp-time" id="timeReadout">00:00 / 00:00</span>
+      <select id="speed" aria-label="播放速度">
+        <option>0.5×</option><option>0.75×</option><option selected>1×</option>
+        <option>1.25×</option><option>1.5×</option><option>2×</option>
+      </select>
+    </div>
+    <div class="fp-detail">
+      <span id="fpOrigin"></span><button class="transport" id="follow" aria-pressed="true">跟读</button>
+      <button class="transport" id="audioFx" aria-pressed="false" title="切换实时音频效果与原声对比">原声</button>
+      <button class="transport" id="mute" title="切换预览声音">静音</button>
+      <button class="transport" id="dock" title="预览停靠在左边或使用浮窗">停靠</button>
+      <button class="transport" id="expand" title="放大预览">放大</button>
+    </div>
+  </div>
+
+  <div class="popover popover-audio hidden" id="popoverAudio">
+    <div class="popover-head">
+      <div class="voice-heading">
+        <button class="link-btn hidden" id="audioBack">‹ 全稿</button>
+        <strong class="popover-title" id="audioScope">全稿声音</strong>
+        <span class="voice-badge" id="audioScopeState">原声</span>
+      </div>
+      <button type="button" class="audio-fx-pill" id="btnPopoverAudioFx" aria-pressed="false">试听原声</button>
+    </div>
+    <div class="voice-excerpt hidden" id="audioExcerpt"></div>
+    <div class="audio-select-grid">
+      <label class="pop-field">
+        <span>自动拉齐响度</span>
+        <select id="selectAudioLoudness" class="pop-select" aria-describedby="voiceHint">
+          <option value="off">关闭</option>
+          <option value="lufs14">口播通用 · −14 LUFS</option>
+          <option value="lufs12">饱满响亮 · −12 LUFS</option>
+        </select>
+      </label>
+      <label class="pop-field">
+        <span>人声降噪</span>
+        <select id="selectAudioEnhance" class="pop-select">
+          <option value="off">关闭</option>
+          <option value="standard">标准降噪</option>
+          <option value="deep">深度降噪</option>
+        </select>
+      </label>
+    </div>
+    <label class="pop-field">
+      <span class="pop-field-row"><span id="audioGainName">全稿音量</span><strong id="audioGainLabel" class="audio-val">0 dB</strong></span>
+      <input type="range" id="rangeAudioGain" min="-12" max="18" step="0.5" value="0" aria-labelledby="audioGainName" />
+    </label>
+    <div class="gain-presets" id="audioGainPresets" role="group" aria-label="快捷音量档位">
+      <button type="button" class="gain-chip" data-gain="-6">−6 dB</button>
+      <button type="button" class="gain-chip" data-gain="-3">−3 dB</button>
+      <button type="button" class="gain-chip active" data-gain="0">0 dB</button>
+      <button type="button" class="gain-chip" data-gain="3">+3 dB</button>
+      <button type="button" class="gain-chip" data-gain="6">+6 dB</button>
+      <button type="button" class="gain-chip" data-gain="9">+9 dB</button>
+    </div>
+    <div class="muted" id="voiceHint"></div>
+    <div class="audio-row hidden" id="audioLocalActions">
+      <div class="audio-row-links">
+        <button class="btn-primary-xs" id="audioListenBlock">▶ 听本段</button>
+        <button class="btn-outline-sm" id="audioListenEdges">听前后</button>
+      </div>
+      <button class="link-btn" id="audioInherit">恢复跟随全稿</button>
+    </div>
+    <div class="voice-global" id="audioGlobalActions">
+      <div class="audio-row">
+        <button class="link-btn" id="saveVoiceDefault">设为我的默认</button>
+        <button class="link-btn hidden" id="clearVoiceDefault">取消个人默认</button>
+        <button class="link-btn" id="resetAudio">恢复原声</button>
+      </div>
+      <details id="audioExtras">
+        <summary>配乐与配音<span id="audioExtraState"></span></summary>
+        <div class="voice-music">
+          <label class="pop-field">
+            <span>背景音乐 · 自动循环并避让人声</span>
+            <input type="text" id="inputBgmPath" class="pop-input" placeholder="留空不加配乐，填本机 WAV/MP3 路径" />
+          </label>
+          <div class="audio-row">
+            <div class="audio-row-links">
+              <button type="button" class="link-btn" data-audio="inputBgmPath">选择配乐文件</button>
+              <button type="button" class="link-btn hidden" id="btnClearBgm">清除</button>
+            </div>
+            <label class="bgm-vol-wrap">音量 <input type="number" id="bgmLevel" min="-60" max="0" value="-18" /> dB</label>
+          </div>
+          <label class="pop-field">
+            <span>替换原声 · 从成片开头对齐</span>
+            <input type="text" id="inputReplaceAudio" class="pop-input" placeholder="留空保留原片声音" />
+          </label>
+          <div class="audio-row">
+            <div class="audio-row-links">
+              <button type="button" class="link-btn" data-audio="inputReplaceAudio">选择配音文件</button>
+              <button type="button" class="link-btn hidden" id="btnClearReplaceAudio">清除</button>
+            </div>
+          </div>
+          <input type="file" hidden id="audioFile" accept="audio/*" />
+        </div>
+      </details>
+    </div>
+    <span class="muted" id="audioPreviewStatus" role="status"></span>
+  </div>
+
+  <div class="popover hidden" id="popoverPause">
+    <div class="popover-title">片段内部长停顿自动裁剪</div>
+    <div id="pauseSummary" class="muted"></div>
+    <label class="pop-check">
+      <input type="checkbox" id="chkPauseSplit" /> 自动切掉片段内的长空白气口
+    </label>
+    <label class="pop-field">
+      <span>超过多少秒视为长停顿：<strong id="pauseMsLabel">0.60 秒</strong></span>
+      <input type="range" id="rangePauseMs" min="200" max="1500" step="50" value="600" />
+    </label>
+  </div>
+
+  <div class="popover popover-wide hidden" id="popoverVisual">
+    <div class="popover-title">画面与字幕</div>
+    <label class="pop-field">
+      <span>硬字幕视觉样式</span>
+      <select id="selectSubStyle" class="pop-select">
+        <option value="clean_outline">清爽白字描边影（通用口播）</option>
+        <option value="soft_pill">柔黑圆角胶囊底（产品/杂背景推荐）</option>
+        <option value="dark_ink">浅底黑字（浅色圆角底框）</option>
+      </select>
+    </label>
+    <label class="pop-field">
+      <span>导出调色</span>
+      <select id="selectColorPreset" class="pop-select">
+        <option value="none">原片色彩（不调色）</option>
+        <option value="clean_bright">清透提亮（改善室内偏暗）</option>
+        <option value="warm_natural">自然暖肤（去惨白青冷）</option>
+        <option value="vivid_product">实体通透（产品实拍增强质感）</option>
+      </select>
+    </label>
+    <label class="pop-field">
+      <span>输出分辨率</span>
+      <select id="selectResolution" class="pop-select">
+        <option value="source">保持原片分辨率</option>
+        <option value="1080p">压至 1080p（发短视频更快）</option>
+      </select>
+    </label>
+  </div>
+
+  <aside id="exportPanel" class="hidden" aria-label="导出进度与成片">
+    <div class="export-heading">
+      <span id="exportIcon" aria-hidden="true"></span>
+      <div class="export-title"><strong id="exportTitle" role="status"></strong>
+        <div id="exportName"></div>
+      </div>
+      <button id="collapseExport" title="收起" aria-label="收起导出面板">×</button>
+    </div>
+    <div id="exportRunning" class="hidden">
+      <div class="export-path" id="runningDir"></div>
+      <div class="export-track" role="progressbar" aria-label="导出进度" aria-valuemin="0" aria-valuemax="100">
+        <i id="exportFill"></i>
+      </div>
+      <div class="export-line"><span id="exportPhase"></span><strong id="exportPercent"></strong></div>
+      <div class="export-line export-hint"><span id="exportElapsed"></span>
+        <button id="cancelExport" class="link-btn">停止导出</button>
+      </div>
+    </div>
+    <div id="exportFailure" class="hidden"><p id="exportError"></p>
+      <div class="export-path" id="retryDir"></div>
+      <button id="fixExportDir" class="btn-outline-sm">更改导出目录</button>
+      <button id="retryExport" class="btn-outline-sm">重新导出</button>
+    </div>
+    <div id="latestExport"></div>
+    <details id="olderExports">
+      <summary id="historyTitle"></summary>
+      <div id="exportHistory"></div>
+    </details>
+    <div id="noExports" class="hidden">导出后，可以在这里播放成片或打开文件夹。</div>
+  </aside>
+
+  <div class="modal hidden" id="importModal">
+    <div class="modal-card">
+      <h3>新建剪辑任务（导入本地视频）</h3>
+      <p class="muted">粘贴视频的绝对路径可直接读取原片。选择文件会在本机保存一份副本。</p>
+      <input type="text" id="importPathInput" class="pop-input" placeholder="例如 /Users/Name/Movies/口播.mp4 或 D:\视频\口播.mp4" />
+      <input type="text" id="importNameInput" class="pop-input" placeholder="任务名称（可选，默认取文件名）" />
+      <div class="modal-actions">
+        <button class="btn-outline-sm" id="btnPickUpload">从电脑选择文件…</button>
+        <div style="flex:1"></div>
+        <button class="btn-outline-sm" id="btnCloseImport">取消</button>
+        <button class="btn-export-primary" id="btnConfirmImportPath">路径秒导入</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="wordModal">
+    <div class="modal-card modal-sm">
+      <h3>修改逐字稿单字</h3>
+      <p class="muted" id="wordModalMeta"></p>
+      <input type="text" id="wordEditInput" class="pop-input" placeholder="留空表示画面不显示但保留声音" />
+      <div class="modal-actions">
+        <button class="btn-outline-sm" id="btnHideWord">收空（隐藏语气词）</button>
+        <div style="flex:1"></div>
+        <button class="btn-outline-sm" id="btnCloseWord">取消</button>
+        <button class="btn-export-primary" id="btnSaveWord">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="subEditModal">
+    <div class="modal-card">
+      <h3>手动编辑本段字幕断行</h3>
+      <p class="muted" id="subEditMeta">只调整换行，不要增删文字；每行自动锚定精确字词时间戳。</p>
+      <textarea id="subEditArea" rows="6" class="pop-input" style="font-family:inherit;line-height:1.7;"></textarea>
+      <div class="modal-actions">
+        <button class="btn-outline-sm" id="btnResetSubBlock">恢复自动断行</button>
+        <div style="flex:1"></div>
+        <button class="btn-outline-sm" id="btnCloseSubEdit">取消</button>
+        <button class="btn-export-primary" id="btnSaveSubEdit">保存断行</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="occModal">
+    <div class="modal-card">
+      <h3>选择保留哪一遍重录</h3>
+      <p class="muted">点「试听」听每一遍语气和画面，满意后点「选用」。</p>
+      <div id="occList" class="occ-list"></div>
+      <div class="modal-actions">
+        <div style="flex:1"></div>
+        <button class="btn-outline-sm" id="btnCloseOcc">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <dialog id="dialog"><form method="dialog"><button aria-label="关闭" class="icon-btn">×</button></form><h3 id="dialogTitle"></h3><div id="dialogBody"></div></dialog>
+  <dialog id="actionDialog" class="action-dialog" aria-labelledby="actionDialogTitle">
+    <div class="action-dialog-card">
+      <div class="action-dialog-head">
+        <h3 id="actionDialogTitle"></h3>
+        <button type="button" id="actionDialogClose" aria-label="关闭" class="icon-btn">×</button>
+      </div>
+      <p class="action-dialog-desc muted" id="actionDialogDesc"></p>
+      <input type="text" id="actionDialogInput" class="pop-input hidden" autocomplete="off" spellcheck="false" />
+      <div class="modal-actions action-dialog-actions">
+        <div style="flex:1"></div>
+        <button type="button" class="btn-outline-sm" id="actionDialogCancel">取消</button>
+        <button type="button" class="btn-export-primary" id="actionDialogConfirm">确定</button>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
