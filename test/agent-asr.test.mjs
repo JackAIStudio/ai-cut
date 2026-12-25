@@ -22,7 +22,7 @@ const sentences = [
 ];
 
 async function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'Lite 区间-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'AI Cut 区间-'));
   const store = new TaskStore(dir);
   const command=path.join(dir,'local.mjs');
   const log=path.join(dir,'events');
@@ -31,8 +31,8 @@ async function fixture(t) {
     fs.appendFileSync(log,'run\\n');
     fs.copyFileSync(input,log+'.wav');
     fs.writeFileSync(out,JSON.stringify(${JSON.stringify({words,sentences})}));`);
-  const env = { ...process.env, JACKAICUT_LITE_DATA_DIR:dir,
-    JACKAICUT_LOCAL_ASR_CMD:JSON.stringify([process.execPath,command,'{audio}','{out}',log]) };
+  const env = { ...process.env, AI_CUT_DATA_DIR:dir,
+    AI_CUT_LOCAL_ASR_CMD:JSON.stringify([process.execPath,command,'{audio}','{out}',log]) };
   const countCalls=()=>fs.existsSync(log)?fs.readFileSync(log,'utf8').trim().split('\n').length:0;
   t.after(() => fs.rmSync(dir,{recursive:true,force:true,maxRetries:4}));
   const cli = async (...args) => JSON.parse((await promisify(execFile)(process.execPath,['cli.mjs',...args],

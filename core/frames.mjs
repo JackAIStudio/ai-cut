@@ -4,8 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { ensureDir, getFfmpegBin } from './config.mjs';
 
 /**
- * Extract video frames at exact millisecond timestamps so multimodal AI Agents
- * can visually inspect on-screen names, expressions, or products without DaVinci Resolve.
+ * Extract frames at the requested timestamps for visual review.
  */
 export function extractVideoFrames({ mediaPath, timestampsMs, outDir, maxWidth = 960 }) {
   if (!fs.existsSync(mediaPath)) throw new Error(`未找到媒体文件：${mediaPath}`);

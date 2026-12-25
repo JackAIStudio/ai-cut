@@ -22,8 +22,8 @@ export async function showAsrSettings() {
   const setup = cloud?.configured
     ? ''
     : cloud?.bucketReady
-      ? '请让助手恢复原有火山引擎登录，专用桶仍然保留。'
-      : '要使用豆包，请让助手帮你配置豆包录音文件识别和个人私有桶。';
+      ? '请让智能体恢复原有火山引擎登录，专用桶仍然保留。'
+      : '要使用豆包，请让智能体帮你配置豆包录音文件识别和个人私有桶。';
   const body = dialog(
     '转写设置',
     `
@@ -31,7 +31,7 @@ export async function showAsrSettings() {
       <strong>默认使用${daily ? '豆包录音文件识别 2.0' : '本机识别'}</strong>
       <p class="muted">${html(description)}</p>
       ${setup ? '<p class="muted">' + html(setup) + '</p>' : ''}
-      ${!local ? '<p class="muted">未安装本机模型。需要本机识别时，请让助手在工作台运行 npm run setup。</p>' : ''}
+      ${!local ? '<p class="muted">未安装本机模型。需要本机识别时，请让智能体在工作台运行 npm run setup。</p>' : ''}
       ${cloud?.hasSession ? `<section class="asr-quota"><strong>豆包时长与余额</strong><p class="muted" id="asrUsage" role="status">正在核对个人项目…</p><div class="asr-links"><button class="link-btn" id="refreshQuota">刷新</button><a class="link-btn" href="https://console.volcengine.com/finance/fund/recharge" rel="noopener noreferrer" target="_blank">前往火山引擎充值 ↗</a></div></section>` : ''}
       <div class="asr-actions">
       ${

@@ -1,6 +1,6 @@
 # 豆包录音文件识别怎么开通？20 小时怎么领？
 
-**可以直接让助手帮你配置豆包剪辑。** 想一直用豆包，可以说「帮我配置豆包。我同意建专用私有桶，以后主动交给 AI Cut 剪辑或转写的素材，允许上传所需音频并按量计费。本机识别的要求优先。」选择本机识别时可以跳过本文。
+**可以直接让智能体帮你配置豆包转写。** 想一直用豆包，可以说「帮我配置豆包。我同意建专用私有桶，以后主动交给 AI Cut 剪辑或转写的素材，允许上传所需音频并按量计费。本机识别的要求优先。」选择本机识别时可以跳过本文。
 
 ## 先确认能领多少
 
@@ -17,9 +17,9 @@
 3. 新用户若看见首次开通礼包，先读清包含哪些服务和费用条件。页面若单列「试用」，按试用流程领取。只有正式开通或付费选项时，先核对项目和资格。无需为了剪片一次性开通全部模型。
 4. 回到「开通管理」，打开该模型的「服务详情」，核对可用状态、**剩余免费时长、到期时间和计费方式**。仅显示「已开通」还不能证明有 20 小时可用。若显示的是并发数，继续找试用额度或资源包详情。界面以[官方控制台指引](https://docs.volcengine.com/docs/doubao-voice/console-guidance?lang=zh)为准。
 
-## 让助手完成配置
+## 让智能体完成配置
 
-优先使用工作台命令。网页仅用于 CLI 覆盖不了的页面操作，例如实名、核对试用条款和设备授权。助手能操作浏览器时，可以用自己的浏览器能力帮忙导航，用户自行登录、阅读费用、确认条款。浏览器操作工具不是安装依赖。
+优先使用工作台命令。网页仅用于 CLI 覆盖不了的页面操作，例如实名、核对试用条款和设备授权。智能体能操作浏览器时，可以用自己的浏览器能力帮忙导航，用户自行登录、阅读费用、确认条款。浏览器操作工具不是安装依赖。
 
 ### 1. 装云端工具
 
@@ -40,9 +40,9 @@ node scripts/doubao.mjs status
 node scripts/doubao.mjs setup --confirm-storage --allow-upload
 ```
 
-助手会优先复用已有会话。需要授权时，用户本人在官方浏览器页面核对设备码并登录。脚本检查身份、语音服务和 API 权限，在有需要时创建工作台专用的私有桶，然后记住选择。不会为每一条视频重新建桶。只进行单次转写时，依次用 `login`、`verify` 和经授权的 `init --confirm-storage`，跳过保存默认设置。
+智能体会优先复用已有会话。需要授权时，用户本人在官方浏览器页面核对设备码并登录。脚本检查身份、语音服务和 API 权限，在有需要时创建工作台专用的私有桶，然后记住选择。不会为每一条视频重新建桶。只进行单次转写时，依次用 `login`、`verify` 和经授权的 `init --confirm-storage`，跳过保存默认设置。
 
-工具通过[官方接口](https://docs.volcengine.com/docs/doubao-voice/list-api-keys-pull-api-key-list?lang=zh)在进程内调用默认项目第一把可用的语音 API Key，无需把密钥发给助手。不会自动生成或删除密钥。服务未开通时请本人检查[官方控制台](https://console.volcengine.com/speech/new/overview?projectName=default)。只允许该工作台使用自己的专用桶。新桶默认私有，临时音频位于 `asr/`，设置一天过期兜底。[统一凭证](https://docs.volcengine.com/docs/torch-object-storage/configure-ve-tos-cli-credential?lang=zh) · [对象存储计费](https://docs.volcengine.com/docs/torch-object-storage/Billingoverview-2?lang=zh) · [过期规则](https://docs.volcengine.com/docs/torch-object-storage/put-bucket-life-cycle?lang=zh)
+工具通过[官方接口](https://docs.volcengine.com/docs/doubao-voice/list-api-keys-pull-api-key-list?lang=zh)在进程内调用默认项目第一把可用的语音 API Key，无需把密钥发给智能体。不会自动生成或删除密钥。服务未开通时请本人检查[官方控制台](https://console.volcengine.com/speech/new/overview?projectName=default)。只允许该工作台使用自己的专用桶。新桶默认私有，临时音频位于 `asr/`，设置一天过期兜底。[统一凭证](https://docs.volcengine.com/docs/torch-object-storage/configure-ve-tos-cli-credential?lang=zh) · [对象存储计费](https://docs.volcengine.com/docs/torch-object-storage/Billingoverview-2?lang=zh) · [过期规则](https://docs.volcengine.com/docs/torch-object-storage/put-bucket-life-cycle?lang=zh)
 
 ### 3. 确认配置、看用量或切换方式
 
@@ -61,15 +61,15 @@ node scripts/doubao.mjs setup --confirm-storage --allow-upload
 
 ### 4. 剪自己的口播
 
-已设置默认豆包时，交给助手自己的口播，说「开始自动剪辑」。网页用户点击「豆包转文字」即可转写。只想这一次留在电脑上就说「这次只在本机剪，不上传」。
+已设置默认豆包时，把自己的口播交给智能体，说「开始自动剪辑」。网页用户点击「豆包转文字」即可转写。只想这一次留在电脑上就说「这次只在本机剪，不上传」。
 
 ```sh
 node cli.mjs smart-start "口播.mp4" --full
 ```
 
-只查一个区间时，用 `node cli.mjs transcribe 任务ID --start-ms 10000 --end-ms 20000`。未授权日常使用时，单次获准调用豆包再追加 `--provider doubao --allow-upload`。本次只用本机时传 `--provider local`。已有逐字稿时助手会复用，核对返回的 `recognition`。需要用豆包明确重转已有任务时，用 `transcribe 任务ID --full --provider doubao --allow-upload --force`，保留原任务并另建副本。没有上传授权时不要使用这些云端命令。
+只查一个区间时，用 `node cli.mjs transcribe 任务ID --start-ms 10000 --end-ms 20000`。未授权日常使用时，单次获准调用豆包再追加 `--provider doubao --allow-upload`。本次只用本机时传 `--provider local`。已有逐字稿时智能体会复用，核对返回的 `recognition`。需要用豆包明确重转已有任务时，用 `transcribe 任务ID --full --provider doubao --allow-upload --force`，保留原任务并另建副本。没有上传授权时不要使用这些云端命令。
 
-AI Cut 在本机提取选定范围的单声道音频，上传到专用私有桶。独立请求临时链接比对文件开头，确认匿名直接读取被拒后，通过[标准版接口](https://docs.volcengine.com/docs/doubao-voice/task-submission-http-1?lang=zh)提交。实际使用的资源 ID 是 `volc.seedasr.auc`。原始视频不经 AI Cut 上传，AI 助手自身对拖入附件的处理按其规则执行。
+AI Cut 在本机提取选定范围的单声道音频，上传到专用私有桶。独立请求临时链接比对文件开头，确认匿名直接读取被拒后，通过[标准版接口](https://docs.volcengine.com/docs/doubao-voice/task-submission-http-1?lang=zh)提交。实际使用的资源 ID 是 `volc.seedasr.auc`。AI Cut 不上传原始视频。智能体如何处理你拖入的附件，取决于所用服务。
 
 提交状态未知或查询超时时，使用同一文件、同一范围和原任务继续查询，不要换路径重传或手动删除缓存。恢复后核对是否有清理警告。字词时间以实际返回为准，若几遍重录归在同一句，使用字词编号选段。当前音频处理上限 4 小时，长任务还须考虑[临时链接与登录的有效期](https://docs.volcengine.com/docs/torch-object-storage/generatepre-signed-url-spresign?lang=zh)。短片通过不能保证所有长片都能成功。
 

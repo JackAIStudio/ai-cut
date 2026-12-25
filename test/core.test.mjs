@@ -34,7 +34,7 @@ const sampleTranscript = {
       id: 's3',
       beginMs: 6600,
       endMs: 8500,
-      text: '今天不用达芬奇也能出片。',
+      text: '今天我和麦克一起拍照。',
       wordIds: ['w10', 'w11', 'w12', 'w13', 'w14', 'w15'],
     },
   ],
@@ -49,11 +49,11 @@ const sampleTranscript = {
     { id: 'w8', index: 7, text: '我是', punctuation: '', beginMs: 5600, endMs: 5900, sentenceId: 's2' },
     { id: 'w9', index: 8, text: '主持人', punctuation: '。', beginMs: 5900, endMs: 6500, sentenceId: 's2' },
     { id: 'w10', index: 9, text: '今天', punctuation: '', beginMs: 6600, endMs: 6900, sentenceId: 's3' },
-    { id: 'w11', index: 10, text: '不用', punctuation: '', beginMs: 6900, endMs: 7200, sentenceId: 's3' },
-    { id: 'w12', index: 11, text: '达芬奇', punctuation: '', beginMs: 7200, endMs: 7600, sentenceId: 's3' },
-    { id: 'w13', index: 12, text: '也能', punctuation: '', beginMs: 7600, endMs: 7900, sentenceId: 's3' },
-    { id: 'w14', index: 13, text: '出', punctuation: '', beginMs: 7900, endMs: 8150, sentenceId: 's3' },
-    { id: 'w15', index: 14, text: '片', punctuation: '。', beginMs: 8150, endMs: 8500, sentenceId: 's3' },
+    { id: 'w11', index: 10, text: '我和', punctuation: '', beginMs: 6900, endMs: 7200, sentenceId: 's3' },
+    { id: 'w12', index: 11, text: '麦克', punctuation: '', beginMs: 7200, endMs: 7600, sentenceId: 's3' },
+    { id: 'w13', index: 12, text: '一起', punctuation: '', beginMs: 7600, endMs: 7900, sentenceId: 's3' },
+    { id: 'w14', index: 13, text: '拍', punctuation: '', beginMs: 7900, endMs: 8150, sentenceId: 's3' },
+    { id: 'w15', index: 14, text: '照', punctuation: '。', beginMs: 8150, endMs: 8500, sentenceId: 's3' },
   ],
 };
 
@@ -61,20 +61,20 @@ test('applyTranscriptRevision preserves word IDs & supports hiding filler', () =
   const revised = applyTranscriptRevision(sampleTranscript, {
     corrections: [
       { wordId: 'w3', text: '' },
-      { wordId: 'w12', text: 'DaVinci' },
+      { wordId: 'w12', text: 'Mike' },
     ],
   });
   assert.equal(revised.words.length, sampleTranscript.words.length);
   assert.equal(revised.words[2].text, '');
   assert.equal(revised.words[2].beginMs, 800);
-  assert.equal(revised.words[11].text, 'DaVinci');
-  assert.equal(revised.sentences[2].text, '今天不用DaVinci也能出片。');
+  assert.equal(revised.words[11].text, 'Mike');
+  assert.equal(revised.sentences[2].text, '今天我和Mike一起拍照。');
 });
 
 test('resolveCutBlocks defaults to last take when repeated, supports pause splitting & subtitle mapping', () => {
   const resolved = resolveCutBlocks(sampleTranscript, [
     { text: '大家好' },
-    { text: '我是主持人今天不用达芬奇也能出片' },
+    { text: '我是主持人今天我和麦克一起拍照' },
   ]);
   assert.equal(resolved.allMatched, true);
   assert.equal(resolved.blocks[0].matchedRange.occurrenceCount, 2);
@@ -102,8 +102,8 @@ test('resolveCutBlocks defaults to last take when repeated, supports pause split
 });
 
 test('anchorSubtitleLinesToBlock maps plain text lines onto exact word IDs', () => {
-  const resolved = resolveCutBlocks(sampleTranscript, [{ text: '今天不用达芬奇也能出片' }]);
-  const cues = anchorSubtitleLinesToBlock(sampleTranscript, resolved.blocks[0], ['今天不用达芬奇', '也能出片']);
+  const resolved = resolveCutBlocks(sampleTranscript, [{ text: '今天我和麦克一起拍照' }]);
+  const cues = anchorSubtitleLinesToBlock(sampleTranscript, resolved.blocks[0], ['今天我和麦克', '一起拍照']);
   assert.equal(cues.length, 2);
   assert.equal(cues[0].fromWordId, 'w10');
   assert.equal(cues[0].toWordId, 'w12');

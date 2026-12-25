@@ -11,7 +11,7 @@ export function extractAsrWav(inputMediaPath, range) {
   if (range && (!Number.isSafeInteger(range.startMs) || !Number.isSafeInteger(range.endMs) ||
       range.startMs < 0 || range.endMs <= range.startMs)) throw new Error('无效的识别时间范围。');
   const lengthMs = range && range.endMs - range.startMs;
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jackaicut-lite-asr-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-cut-asr-'));
   const wavPath = path.join(tmpDir, 'audio_16k.wav');
   try {
     execFileSync(

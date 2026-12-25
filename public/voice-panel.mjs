@@ -104,7 +104,7 @@ export function renderVoicePanel() {
   $('audioInherit').disabled = !b?.audio;
   $('saveVoiceDefault').textContent = same ? '✓ 已设为我的默认' : defaults ? '更新我的默认' : '设为我的默认';
   $('saveVoiceDefault').disabled = Boolean(same || (!defaults && !describe(a).length));
-  $('saveVoiceDefault').title = '以后手动或由助手导入的素材都会沿用全稿音量、响度和降噪。不保存单段调整、配乐和配音。';
+  $('saveVoiceDefault').title = '以后手动或由智能体导入的素材都会沿用全稿音量、响度和降噪。不保存单段调整、配乐和配音。';
   visible('clearVoiceDefault', !!defaults);
   $('resetAudio').title = '清除本任务的全稿、逐段声音设置和配乐配音。可撤销，不改个人默认。';
   $('resetAudio').disabled = !a.hasEffect && !describe(a).length && !blocks().some(b => b.audio);

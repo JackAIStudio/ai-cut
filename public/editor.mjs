@@ -259,7 +259,7 @@ export function editor({ save, flush, player, render }) {
             <div class="cards-empty-actions">
               <button type="button" class="btn-outline-sm" data-empty-act="all">全句导入</button>
               <button type="button" class="btn-outline-sm" data-empty-act="manuscript">切到全文粘贴</button>
-              <button type="button" class="btn-outline-sm" data-empty-act="ai">让 AI 帮我剪辑</button>
+              <button type="button" class="btn-outline-sm" data-empty-act="ai">交给智能体剪辑</button>
             </div>
           </div>`
         : '<div class="empty-state">完成口播转文字后，可从左侧选句加入片段；也可以直接预览画面、调音量和导出。</div>';

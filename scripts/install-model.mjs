@@ -2,6 +2,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { getLocalAsrCommand } from '../core/config.mjs';
 import { fileHash, files, modelDir, modelName, verifyModel } from '../providers/asr/model.mjs';
 
 const revision = 'def027084691107096b5ebba69785756d63de6c5';
@@ -38,7 +39,7 @@ async function install() {
   const args = process.argv.slice(2);
   if (args.length && !(args.length === 2 && args[0] === '--from' && args[1]))
     throw new Error('用法：node scripts/install-model.mjs [--from 本机模型目录]');
-  if (!args.length && process.env.JACKAICUT_LOCAL_ASR_CMD?.trim()) {
+  if (!args.length && getLocalAsrCommand()) {
     console.log('使用已配置的本机识别命令，跳过默认模型下载。');
     return;
   }

@@ -198,7 +198,7 @@ function revealInFileManager(targetPath) {
 }
 
 function openBrowser(url) {
-  if (process.env.JACKAICUT_LITE_NO_OPEN === '1') return;
+  if ((process.env.AI_CUT_NO_OPEN ?? process.env.JACKAICUT_LITE_NO_OPEN) === '1') return;
   try {
     if (process.platform === 'darwin') {
       spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
@@ -451,7 +451,7 @@ const server = http.createServer(async (req, res) => {
       if (method === 'POST' && sub === 'transcribe') {
         const body = await readJsonBody(req);
         if (Object.keys(body).some(k => !['providerId','force','expectedUpdatedAtMs','full','allowUpload'].includes(k))) {
-          throw new Error('网页手动识别仅处理整条，指定时间段请用 AI Cut 助手或命令行。');
+          throw new Error('网页手动识别仅处理整条，指定时间段请用智能体或命令行。');
         }
         if (activeJob(taskId)) {
           sendJson(res, 409, { error: '该任务正在执行处理中，请稍候。' });
@@ -460,7 +460,7 @@ const server = http.createServer(async (req, res) => {
         const task = store.getTask(taskId);
         store.checkVersion(task, body.expectedUpdatedAtMs);
         if ((task.transcript?.sourceRange || task.media.durationMs > agentAsrPolicy.fullRequiredAboveMs)
-            && body.full !== true) throw new Error('请明确选择整条识别，或通过助手仅处理需要的区间。');
+            && body.full !== true) throw new Error('请明确选择整条识别，或通过智能体仅处理需要的区间。');
         if (!task.media.hasAudio) throw new Error('这条素材没有音轨。');
         const provider = asrRegistry.get(body.providerId);
         const allowed = body.allowUpload===true ||

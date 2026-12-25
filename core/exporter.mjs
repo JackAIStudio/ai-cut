@@ -58,8 +58,7 @@ function resolveOutputDimensions(media, resolution) {
 }
 
 /**
- * End-to-end deterministic export without DaVinci Resolve:
- * cut video and render the shared audio mix, then grade, subtitle and mux.
+ * Cut video and render the shared audio mix, then grade, subtitle and mux.
  */
 export async function exportTaskToMp4({
   task,

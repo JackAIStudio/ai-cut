@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * MCP (Model Context Protocol) stdio JSON-RPC 2.0 Server
- * for AI Cut. Works with Antigravity, ChatGPT / Codex, Claude Code, Cursor.
+ * AI Cut MCP server over stdio (JSON-RPC 2.0).
  */
 import path from 'node:path';
 import { inspectVoice } from './core/voice-track.mjs';
@@ -117,7 +116,7 @@ const TOOLS = [
   },
   {
     name: 'get_frames',
-    description: '按毫秒时间戳抽取视频画面 JPG 帧，供 AI 查看屏幕上文字、表情或产品细节',
+    description: '按毫秒时间戳抽取视频画面 JPG 帧，供智能体查看屏幕上文字、表情或产品细节',
     inputSchema: {
       type: 'object',
       properties: {
@@ -256,7 +255,7 @@ const voiceProperties = Object.fromEntries(['audioEnhance','audioLoudness','audi
 const voiceSchema = { type:'object', additionalProperties:false, properties:voiceProperties };
 schema('save_cut_draft').blocks.items.properties.audio = { ...voiceSchema, description:'该段独立设置。未指定项跟随全稿，音量是相对微调。' };
 const editFields = { taskId, expectedUpdatedAtMs, corrections,
-  audioSettings: { ...voiceSchema, description:'按用户要求或已设的助手响度参考调整口播。保留手调，降噪须明确要求。' },
+  audioSettings: { ...voiceSchema, description:'按用户要求或已设的智能体响度参考调整口播。保留手调，降噪须明确要求。' },
   blockAudio: { type:'array', description:'按已有片段 id 微调。只传修改项，settings 为 null 恢复全稿。',items:{
     type:'object', required:['id','settings'],properties:{id:{type:'string'},settings:{anyOf:[
       {type:'null'}, { ...voiceSchema, properties:Object.fromEntries(Object.entries(voiceProperties).map(([k,v])=>

@@ -73,13 +73,13 @@ async function main() {
   node cli.mjs smart-finish <taskId> --file edit.json [--output-dir 绝对路径]  按核对后的选段建副本并同步交付带字幕 MP4 和 SRT
   node cli.mjs check [--provider local|doubao]             检查转写工具、视频编码和中文字幕，无需素材或登录
   node cli.mjs outline <taskId> [--from 1] [--limit 200]   按句序精简列出原话和时间
-  node cli.mjs audio-check <taskId>                       本机测量各段原声，读取助手响度参考，不改任务
+  node cli.mjs audio-check <taskId>                       本机测量各段原声，读取智能体响度参考，不改任务
   node cli.mjs review <taskId>                             连读、时长、短剪点及字幕检查
   组合剪辑可用 keep 选择句序，如 [3,[5,8],4]，需 expectedUpdatedAtMs。validate-edit 和 edit 支持 --compact。
   node cli.mjs status                                      查看转写配置与最近任务
   node cli.mjs list                                        列出全部本地剪辑任务
   node cli.mjs import <videoPath> [--name 名称]             导入本地视频（零拷贝）
-  node cli.mjs asr-policy                                 查看助手的默认识别方式和长素材范围规则，不联网
+  node cli.mjs asr-policy                                 查看智能体的默认识别方式和长素材范围规则，不联网
   node cli.mjs transcribe <taskId> [--full] [--offline] [--provider local|doubao] 沿用工作台方式，长素材整条识别需 --full
   node cli.mjs transcribe <taskId> --start-ms 12000 --end-ms 24000 [--with-words] [--save-range-copy]
                                                            先复用已有稿，缺稿仅识别该段。默认不改任务，可另存局部剪辑副本
@@ -88,7 +88,7 @@ async function main() {
                                                            只读已有稿，支持 --find 关键词 或 --start-ms 毫秒 --end-ms 毫秒
   node cli.mjs draft <taskId>                              读取当前剪辑稿、片段范围与成片字幕预览
   node cli.mjs duplicate <taskId> [--name 副本名]           显式创建任务副本（保留原任务不动）
-  node cli.mjs frames <taskId> --at 1000,5000              按毫秒抽帧供多模态 AI 核对画面
+  node cli.mjs frames <taskId> --at 1000,5000              按毫秒抽帧供智能体核对画面
   node cli.mjs correct <taskId> --file fixes.json [--target copy|current]
                                                            写入逐字稿纠错（默认新建副本）
   node cli.mjs validate-cut <taskId> --file cut.json       校验剪辑稿是否 100% 精确锚定原字

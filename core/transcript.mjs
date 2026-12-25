@@ -476,7 +476,7 @@ export function generateSrt(cues) {
 
 /**
  * Map a plain list of subtitle lines inside one block onto word-ID boundaries
- * so AI agents can submit clean text lines without counting word indices manually.
+ * so agents can submit clean text lines without counting word indices manually.
  */
 export function anchorSubtitleLinesToBlock(transcript, block, lines) {
   if (!block?.matchedRange) throw new Error(`片段 ${block?.id || ''} 尚未匹配逐字稿`);

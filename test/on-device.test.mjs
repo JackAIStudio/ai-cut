@@ -111,7 +111,7 @@ test('skill installs and refreshes in place without silently replacing another r
   const { default: path } = await import('node:path');
   const { tmpdir } = await import('node:os');
   const { fileURLToPath } = await import('node:url');
-  const temp = fs.mkdtempSync(path.join(tmpdir(), 'Lite 安装-'));
+  const temp = fs.mkdtempSync(path.join(tmpdir(), 'AI Cut 安装-'));
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   const install = (...extra) =>
     execFileSync(
@@ -147,4 +147,26 @@ test('skill installs and refreshes in place without silently replacing another r
   const guideBackup = fs.readdirSync(path.dirname(guide)).find((f) => f.endsWith('.bak'));
   assert.equal(fs.readFileSync(path.join(path.dirname(guide), guideBackup), 'utf8'), 'edited locally');
   assert.equal(fs.readFileSync(file, 'utf8'), original);
+});
+
+test('existing local settings keep working until the user provides new overrides', async t => {
+  const { getDataDir, getLocalAsrCommand } = await import('../core/config.mjs');
+  const { resolve } = await import('node:path');
+  const keys = ['AI_CUT_DATA_DIR', 'AI_CUT_LOCAL_ASR_CMD', 'JACKAICUT_LITE_DATA_DIR', 'JACKAICUT_LOCAL_ASR_CMD'];
+  const original = keys.map(k => process.env[k]);
+  t.after(() => keys.forEach((k, i) => {
+    if (original[i] === undefined) delete process.env[k];
+    else process.env[k] = original[i];
+  }));
+  for (const k of keys) delete process.env[k];
+  assert.equal(getDataDir(resolve('project')), resolve('project', 'data'));
+  assert.equal(getLocalAsrCommand(), '');
+  process.env.JACKAICUT_LITE_DATA_DIR = 'existing';
+  process.env.JACKAICUT_LOCAL_ASR_CMD = 'existing {audio} {out}';
+  assert.equal(getDataDir('project'), resolve('existing'));
+  assert.equal(getLocalAsrCommand(), 'existing {audio} {out}');
+  process.env.AI_CUT_DATA_DIR = 'new';
+  process.env.AI_CUT_LOCAL_ASR_CMD = ' new {audio} {out} ';
+  assert.equal(getDataDir('project'), resolve('new'));
+  assert.equal(getLocalAsrCommand(), 'new {audio} {out}');
 });

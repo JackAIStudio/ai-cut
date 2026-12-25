@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "private": true,
   "type": "module",
-  "description": "用 AI 助手剪口播，选出说顺的那一遍，在本机导出带字幕的 MP4 和 SRT。",
+  "description": "把口播视频交给智能体，选出说顺的那一遍，校对字幕，在本机导出 MP4 和 SRT。",
   "scripts": {
     "start": "node server.mjs",
     "cli": "node cli.mjs",

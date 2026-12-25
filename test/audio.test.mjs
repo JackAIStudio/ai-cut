@@ -26,9 +26,9 @@ function measureMeanDb(mediaPath) {
 }
 
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'Lite 音频 '));
+  const dir = mkdtempSync(join(tmpdir(), 'AI Cut 音频 '));
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 }));
-  const env = { ...process.env, JACKAICUT_LITE_DATA_DIR: dir };
+  const env = { ...process.env, AI_CUT_DATA_DIR: dir };
   const file = join(dir, 'quiet-voice.mp4');
   // Quiet -26 dBFS sine wave so gain boost and loudness lift are clearly measurable
   run(

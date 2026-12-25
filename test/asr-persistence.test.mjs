@@ -26,7 +26,7 @@ function fixture(t) {
   const cfg = { created: true, bucket: 'lite-asr-' + 'a'.repeat(20), principal: 'a'.repeat(64) };
   fs.writeFileSync(ws, JSON.stringify(cfg));
   const registry = createAsrRegistry(dir);
-  const env = { ...process.env, JACKAICUT_LITE_DATA_DIR: dir };
+  const env = { ...process.env, AI_CUT_DATA_DIR: dir };
   const exec = (args, input) =>
     JSON.parse(
       execFileSync(process.execPath, args, { cwd: root, env, stdio: 'pipe', input, encoding: 'utf8' })

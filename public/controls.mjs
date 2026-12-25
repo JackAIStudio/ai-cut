@@ -20,8 +20,8 @@ function aiDialog() {
   const t = task();
   const root = state.status?.projectRoot || '';
   if (!root) return toast('正在读取工作台目录，请稍后重试。');
-  const body = dialog('让 AI 帮我剪辑', `
-    <p class="muted">把下面的要求发给装有 ai-cut 的本机 AI 助手。助手会读取本机逐字稿，剪辑保留原任务。</p>
+  const body = dialog('交给智能体剪辑', `
+    <p class="muted">把下面的要求发给装有 AI Cut 的智能体。它会读取本机逐字稿，在副本上剪辑。</p>
     <div class="prompt-grid">${Object.keys(promptTypes).map(k => `<button class="btn-outline-sm">${k}</button>`).join('')}</div>
     <label class="clip-goal" id="clipGoal">成片长度 <select id="goalSeconds"><option value="">按内容决定</option><option value="30">约 30 秒</option><option value="60">约 1 分钟</option><option value="120-180">2 到 3 分钟</option></select></label>
     <textarea class="pop-input" id="extraPrompt" rows="4" placeholder="可补充目标时长、专名，或粘贴口播稿"></textarea>
@@ -66,7 +66,7 @@ function aiDialog() {
       return;
     }
     const keepVoice = previewOnly ? '' : editing
-      ? '如有助手专用响度参考，按需匹配口播响度，保留人工设置，不自动降噪。'
+      ? '如有智能体专用响度参考，按需匹配口播响度，保留人工设置，不自动降噪。'
       : '未特别要求调声时，保留原有音频设置和单段微调。';
     const compact = t.transcript && !blocks().length && editing ? '完整句优先按句序选段。' : '';
     $('command').textContent = '请用 ai-cut，工作台目录 ' + root + '，只处理任务 ' + t.id + '。按工作台 SKILL.md 操作。' + scope + mode +
@@ -244,7 +244,7 @@ export function controls({ render, player, edit, flush, save, select, loadTasks 
     const cloudButton=cloud?.configured?'<button class="btn-export-primary" id="cloudAsr">同意上传音频并用豆包识别</button>':'';
     dialog('口播转文字', `<p>原片时长 ${time(current.media.durationMs)}。${note}</p>
       <p class="muted">${localButton?'本机识别在这台电脑上完成。':'本机模型尚未配置。'}</p>
-      <p class="muted">${cloudButton?'豆包录音文件识别 2.0 会把这条视频的音频暂存到你的私有桶，完成后尝试删除。识别及存储按你的火山引擎账号计费。':'需要豆包识别时，请让助手帮你配置火山引擎账号。'}</p>
+      <p class="muted">${cloudButton?'豆包录音文件识别 2.0 会把这条视频的音频暂存到你的私有桶，完成后尝试删除。识别及存储按你的火山引擎账号计费。':'需要豆包识别时，请让智能体帮你配置火山引擎账号。'}</p>
       <div class="modal-actions">${localButton}${cloudButton}</div>`);
     const run = async (providerId) => {
       $('dialog').close();

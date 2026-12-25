@@ -53,7 +53,7 @@ function lufs(file, start, len) {
   return Number(/"input_i"\s*:\s*"([^"]+)"/.exec(stderr)[1]);
 }
 function setup(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'Lite 段落声音 '));
+  const dir = mkdtempSync(join(tmpdir(), 'AI Cut 段落声音 '));
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 80 }));
   const store = new TaskStore(dir),
     file = join(dir, 'levels.mp4');

@@ -11,7 +11,7 @@ import { transcribeSource } from '../core/agent-asr.mjs';
 import { startSmartCut } from '../core/smart-cut.mjs';
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'Lite 语音-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'AI Cut 语音-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const mediaPath = path.join(dir, 'private-source.mp4');
   execFileSync(getFfmpegBin(), [

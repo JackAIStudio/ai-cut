@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 export const APP_NAME = 'AI Cut';
 export const APP_VERSION = '0.8.0';
-export const DEFAULT_PORT = Number(process.env.JACKAICUT_LITE_PORT || 4173);
+export const DEFAULT_PORT = Number(process.env.AI_CUT_PORT || process.env.JACKAICUT_LITE_PORT || 4173);
+
+export function getLocalAsrCommand() {
+  return (process.env.AI_CUT_LOCAL_ASR_CMD ?? process.env.JACKAICUT_LOCAL_ASR_CMD ?? '').trim();
+}
 
 /**
  * Resolve persistent data directory (cross-platform: macOS / Windows / Linux).
@@ -12,9 +16,8 @@ export const DEFAULT_PORT = Number(process.env.JACKAICUT_LITE_PORT || 4173);
  * folder to a new computer and keep everything working.
  */
 export function getDataDir(projectRoot) {
-  if (process.env.JACKAICUT_LITE_DATA_DIR) {
-    return path.resolve(process.env.JACKAICUT_LITE_DATA_DIR);
-  }
+  const dir = process.env.AI_CUT_DATA_DIR || process.env.JACKAICUT_LITE_DATA_DIR;
+  if (dir) return path.resolve(dir);
   return path.join(projectRoot, 'data');
 }
 

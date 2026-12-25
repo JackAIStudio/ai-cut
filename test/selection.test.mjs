@@ -12,7 +12,7 @@ import { getFfmpegBin } from '../core/config.mjs';
 import { exportTaskToMp4 } from '../core/exporter.mjs';
 import { reviewPoints } from '../public/review.mjs';
 function setup(t) {
-  const dir=fs.mkdtempSync(path.join(tmpdir(),'Lite 选段-'));
+  const dir=fs.mkdtempSync(path.join(tmpdir(),'AI Cut 选段-'));
   t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
   const store=new TaskStore(dir);
   const file=path.join(dir,'source.mp4');
@@ -71,13 +71,13 @@ test('a cleanup denial does not turn a verified export into a failure or mask an
 });
 
 test('preflight checks tools and subtitles without running user commands or importing a task',async t=>{
-  const old=process.env.JACKAICUT_LOCAL_ASR_CMD;
-  t.after(()=>{if(old==null) delete process.env.JACKAICUT_LOCAL_ASR_CMD; else process.env.JACKAICUT_LOCAL_ASR_CMD=old;});
-  process.env.JACKAICUT_LOCAL_ASR_CMD='never-invoke-this {audio} {out}';
+  const old=process.env.AI_CUT_LOCAL_ASR_CMD;
+  t.after(()=>{if(old==null) delete process.env.AI_CUT_LOCAL_ASR_CMD; else process.env.AI_CUT_LOCAL_ASR_CMD=old;});
+  process.env.AI_CUT_LOCAL_ASR_CMD='never-invoke-this {audio} {out}';
   const r=await checkMachine();
   assert.equal(r.ok,true,r.message);
   assert.ok(r.steps.includes('中文字幕层和 SRT'));
   assert.ok(r.notes.some(s=>s.includes('自定义')));
-  process.env.JACKAICUT_LOCAL_ASR_CMD='missing-arguments';
+  process.env.AI_CUT_LOCAL_ASR_CMD='missing-arguments';
   assert.equal((await checkMachine()).ok,false);
 });

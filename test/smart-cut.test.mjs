@@ -12,12 +12,12 @@ import { getDraft } from '../core/edit.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = (...args) => execFileSync(getFfmpegBin(), ['-v', 'error', '-nostdin', ...args], { stdio: 'pipe' });
 function setup(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'Lite 合剪-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'AI Cut 合剪-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4 }));
   const store = new TaskStore(dir);
   const env = {
     ...process.env,
-    JACKAICUT_LITE_DATA_DIR: dir,
+    AI_CUT_DATA_DIR: dir,
   };
   const cli = (...args) =>
     JSON.parse(execFileSync(process.execPath, ['cli.mjs', ...args], { env, cwd: root, stdio: 'pipe' }));

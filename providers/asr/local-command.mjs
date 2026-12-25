@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { extractAsrWav } from './extract.mjs';
-import { atomicWriteJson, readJsonSafe } from '../../core/config.mjs';
+import { atomicWriteJson, getLocalAsrCommand, readJsonSafe } from '../../core/config.mjs';
 import { installed, fileHash, modelName } from './model.mjs';
 
 const run = promisify(execFile);
@@ -23,14 +23,14 @@ function command(template) {
     !parts[0] ||
     !['{audio}', '{out}'].every((key) => parts.slice(1).some((s) => s.includes(key)))
   )
-    throw new Error('JACKAICUT_LOCAL_ASR_CMD 需包含本机程序、{audio} 和 {out}。');
+    throw new Error('自定义识别命令需包含本机程序、{audio} 和 {out}。');
   return parts;
 }
 
 export class LocalCommandAsrProvider {
   constructor(dataDir) {
     this.id = 'local';
-    this.template = (process.env.JACKAICUT_LOCAL_ASR_CMD || '').trim();
+    this.template = getLocalAsrCommand();
     this.label = this.template ? '自定义本机转写' : '本机转写 · Paraformer';
     this.cache = path.join(dataDir, 'cache', 'local-asr');
   }

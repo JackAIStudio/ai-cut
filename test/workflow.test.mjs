@@ -13,9 +13,9 @@ import { exportTaskToMp4 } from '../core/exporter.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(),'Lite 验证 '));
+  const dir = mkdtempSync(join(tmpdir(),'AI Cut 验证 '));
   t.after(() => rmSync(dir,{recursive:true,force:true,maxRetries:4,retryDelay:150}));
-  const env = { ...process.env, JACKAICUT_LITE_DATA_DIR:dir };
+  const env = { ...process.env, AI_CUT_DATA_DIR:dir };
   const cli = (...args) => JSON.parse(execFileSync(process.execPath,['cli.mjs',...args],{env,cwd:root,encoding:'utf8',stdio:'pipe'}));
   return { dir, env, cli, store:new TaskStore(dir) };
 }
@@ -32,7 +32,7 @@ function setup(t) {
   })) };
   writeFileSync(local, `import fs from 'node:fs'; if(!fs.existsSync(process.argv[2])) process.exit(1);
     fs.writeFileSync(process.argv[3], JSON.stringify(${JSON.stringify(doc)}))`);
-  f.env.JACKAICUT_LOCAL_ASR_CMD = JSON.stringify([process.execPath,local,'{audio}','{out}']);
+  f.env.AI_CUT_LOCAL_ASR_CMD = JSON.stringify([process.execPath,local,'{audio}','{out}']);
   const id = f.cli('import',file).task.id;
   const transcribed = f.cli('transcribe',id,'--provider','local');
   assert.equal(transcribed.providerId,'local');
