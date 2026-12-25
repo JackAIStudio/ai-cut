@@ -25,7 +25,12 @@ export function extractAsrWav(inputMediaPath, range) {
         ...(range ? ['-ss', String(range.startMs / 1000)] : []),
         '-i',
         inputMediaPath,
-        ...(range ? ['-t', String(lengthMs / 1000), '-af', 'aresample=16000:first_pts=0,atrim=end_sample=' + lengthMs * 16] : []),
+        // Preserve the media timeline across missing and overlapping audio packets.
+        // Decoding straight to PCM would accumulate each gap as subtitle drift.
+        ...(range ? ['-t', String(lengthMs / 1000)] : []),
+        '-af',
+        'aresample=16000:async=1:first_pts=0:min_hard_comp=0.015' +
+          (range ? ',atrim=end_sample=' + lengthMs * 16 : ''),
         '-vn',
         '-ac',
         '1',

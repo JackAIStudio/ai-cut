@@ -238,3 +238,22 @@ test('smart-start: cache-only mode never starts inference, normal mode runs once
   assert.equal(countCalls(),hits);
   assert.equal(store.listTasks().length,2);
 });
+
+test('full transcription follows the original audio clock across packet gaps', async t => {
+  const { extractAsrWav } = await import('../providers/asr/extract.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asr clock-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const file = path.join(dir, 'gap.mka');
+  // 32 packets of 100 ms, with 40 ms of missing audio after every packet.
+  execFileSync(getFfmpegBin(), ['-nostdin','-v','error','-f','lavfi',
+    '-i','sine=frequency=500:sample_rate=16000:duration=3.2',
+    '-af','asetnsamples=n=1600,asetpts=PTS+floor(N/1600)*640','-c:a','pcm_s16le',file]);
+  const wav = extractAsrWav(file);
+  t.after(wav.cleanup);
+  assert.ok(Math.abs(wav.durationMs - 4440) <= 5, 'audio must retain its 31 gaps: ' + wav.durationMs);
+  const pcm = fs.readFileSync(wav.wavPath);
+  const at = pcm.indexOf('data') + 8;
+  const window = (ms, n) => pcm.subarray(at + ms * 32, at + (ms + n) * 32);
+  assert.ok(window(4308,24).every(v => v === 0), 'missing silence before last packet');
+  assert.ok(window(4370,40).some(v => v !== 0), 'missing last packet');
+});
